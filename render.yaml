@@ -34,7 +34,7 @@ services:
       - key: LLM_API_KEY
         sync: false
       - key: LLM_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
 
   # Bonus: a SECOND instance on the same Postgres + Redis. Open the same board on
   # both URLs and edits flow between them through Redis pub/sub.
@@ -70,7 +70,7 @@ services:
       - key: LLM_API_KEY
         sync: false
       - key: LLM_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
 
   - type: keyvalue
     name: mirro-redis

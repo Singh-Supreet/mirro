@@ -30,7 +30,7 @@ export const config = {
   llm: {
     baseUrl: (env.LLM_BASE_URL ?? 'https://generativelanguage.googleapis.com/v1beta/openai').replace(/\/$/, ''),
     apiKey: env.LLM_API_KEY ?? env.GEMINI_API_KEY ?? '',
-    model: env.LLM_MODEL ?? 'gemini-2.5-flash',
+    model: env.LLM_MODEL ?? 'gemini-3.5-flash-lite',
     timeoutMs: Number(env.LLM_TIMEOUT_MS ?? 45000),
   },
   /** inline: AI worker runs inside the server process; separate: run `npm run worker`. */

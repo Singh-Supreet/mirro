@@ -156,7 +156,7 @@ export async function runSummary(t: TaskContext): Promise<TaskResult> {
   const raw: any = await t.llm(
     'You are a facilitator writing the recap of a team whiteboard session.',
     `Summarise this board. Return {"summary":"3-6 sentence recap","themes":["..."],"action_items":[{"text":"concrete next step","owner":null}]}.\n` +
-      `Only list action items that the board supports. Use an owner name only if written on the board.\n\n${describeBoard(t.objects)}`,
+      `Give 2-6 action items: concrete next steps that address the problems, ideas or decisions on the board (never invent facts that aren't there). Use an owner name only if written on the board.\n\n${describeBoard(t.objects)}`,
   );
   await t.progress(70, 'Writing the summary to the board…');
   let data: { summary: string; themes: string[]; action_items: { text: string; owner: string | null }[] } | null = null;
@@ -165,7 +165,7 @@ export async function runSummary(t: TaskContext): Promise<TaskResult> {
     data = {
       summary: String(r.summary).slice(0, 3000),
       themes: (Array.isArray(r.themes) ? r.themes : []).map((x: unknown) => clip(x, 60)).filter(Boolean).slice(0, 8),
-      action_items: (Array.isArray(r.action_items) ? r.action_items : [])
+      action_items: ([r.action_items, r.actionItems, r.actions].find(Array.isArray) ?? [])
         .map((a: any) => ({ text: clip(typeof a === 'string' ? a : a?.text, 200), owner: a?.owner ? clip(a.owner, 40) : null }))
         .filter((a: any) => a.text)
         .slice(0, 12),

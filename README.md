@@ -68,7 +68,7 @@ npm run build && npm start                    # http://localhost:8787
 | `REDIS_URL` | empty → single instance | Redis for multi-instance fan-out |
 | `JWT_SECRET` | dev value | Signs auth tokens. **Set a long random value in production.** |
 | `LLM_API_KEY` | empty → heuristics | Gemini key from https://aistudio.google.com/apikey, or any OpenAI-compatible key |
-| `LLM_MODEL` / `LLM_BASE_URL` | `gemini-2.5-flash` / Gemini's OpenAI endpoint | e.g. Groq: `llama-3.3-70b-versatile` / `https://api.groq.com/openai/v1` |
+| `LLM_MODEL` / `LLM_BASE_URL` | `gemini-3.5-flash-lite` / Gemini's OpenAI endpoint | e.g. Groq: `llama-3.3-70b-versatile` / `https://api.groq.com/openai/v1` |
 | `WORKER_MODE` | `inline` | `inline`, `separate` (run `npm run worker`, needs `DATABASE_URL`) or `off` |
 | `INTERNAL_SECRET` | dev value | Shared secret between a separate worker and the server |
 | `SERVER_URL` | `http://localhost:8787` | Where a separate worker reaches the server |
@@ -132,7 +132,7 @@ Any Node 20 host works the same way: `npm ci --include=dev && npm run build`, th
 
 | Feature | Model | Prompt contract | Fallback |
 |---|---|---|---|
-| Cluster notes | `gemini-2.5-flash` via the OpenAI-compatible endpoint | Note ids + texts in; JSON `{themes: [{label, note_ids}]}` out, validated so every id is a real selected note | Keyword-overlap clustering |
+| Cluster notes | `gemini-3.5-flash-lite` via the OpenAI-compatible endpoint | Note ids + texts in; JSON `{themes: [{label, note_ids}]}` out, validated so every id is a real selected note | Keyword-overlap clustering |
 | Text → diagram | same | Prompt in; JSON `{title, nodes: [{id, label, kind}], edges: [{from, to, label}]}` out; layout is done in code (layered) | Known architectures + `A -> B` parsing |
 | Summary + action items | same | Board text in reading order; JSON `{summary, themes, action_items: [{text, owner}]}` out | Extractive summary |
 | Critique | same | Shapes + connectors in; JSON `{comments: [{object_id, comment}], overall}` out, object ids validated | Rule-based checks (single points of failure, missing cache/queue, etc.) |
