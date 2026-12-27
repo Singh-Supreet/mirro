@@ -2,7 +2,7 @@
 
 A realtime collaborative whiteboard with an AI facilitator. Many people edit an infinite canvas at once without conflicts, offline edits merge when you reconnect, and an AI facilitator clusters sticky notes, turns text into diagrams, summarises the board and reviews system designs. Every AI result is an ordinary board edit that anyone can undo.
 
-- **Live demo:** `https://<your-service>.onrender.com` (second instance: `https://<your-service-2>.onrender.com`)
+- **Live demo:** `https://mirro-hr16.onrender.com` (second instance: https://mirro-2-s1ez.onrender.com`)
 - **Architecture, data model and trade-offs:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Stack:** TypeScript · React + Konva · Yjs (CRDT) · Node/Express + `ws` · Postgres (PGlite locally) · Redis pub/sub · Gemini (or any OpenAI-compatible model)
 

@@ -12,6 +12,15 @@ export const llmEnabled = () => Boolean(config.llm.apiKey);
  */
 export const callLlmJson: LlmFn = async (system, user) => {
   if (!config.llm.apiKey) return null;
+  // One retry: free tiers return occasional 429/503s and, rarely, unparsable output.
+  for (let attempt = 1; ; attempt++) {
+    const r = await attemptLlm(system, user);
+    if (r.value !== null || !r.retryable || attempt >= 2) return r.value;
+    await new Promise((z) => setTimeout(z, 1500));
+  }
+};
+
+async function attemptLlm(system: string, user: string): Promise<{ value: unknown | null; retryable: boolean }> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), config.llm.timeoutMs);
   try {
@@ -35,18 +44,21 @@ export const callLlmJson: LlmFn = async (system, user) => {
     });
     if (!res.ok) {
       console.warn('[llm] HTTP', res.status, (await res.text()).slice(0, 300));
-      return null;
+      return { value: null, retryable: res.status === 429 || res.status >= 500 };
     }
     const body: any = await res.json();
     const content: string = body?.choices?.[0]?.message?.content ?? '';
-    return parseJsonLoose(content);
+    const value = parseJsonLoose(content);
+    if (value === null) console.warn('[llm] unparsable reply:', content.slice(0, 200));
+    return { value, retryable: value === null };
   } catch (e: any) {
     console.warn('[llm] failed:', e?.message ?? e);
-    return null;
+    // A timeout already used the whole budget; a network error is worth one more try.
+    return { value: null, retryable: e?.name !== 'AbortError' };
   } finally {
     clearTimeout(t);
   }
-};
+}
 
 export function parseJsonLoose(text: string): unknown | null {
   if (!text) return null;

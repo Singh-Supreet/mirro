@@ -36,7 +36,12 @@ class WsConn implements Conn {
  * is dropped before touching the document.
  */
 export function attachSync(server: Server, docs: DocManager, perms: Permissions) {
-  const wss = new WebSocketServer({ noServer: true, maxPayload: 32 * 1024 * 1024 });
+  const wss = new WebSocketServer({
+    noServer: true,
+    maxPayload: 32 * 1024 * 1024,
+    // Compress large frames: the initial sync of a 2,000-object board is ~375 KB raw, much smaller deflated (level 1: cheap on a small CPU).
+    perMessageDeflate: { threshold: 1024, zlibDeflateOptions: { level: 1 } },
+  });
 
   docs.onMessage((board, msg) => {
     if (msg.type === 'update') {
