@@ -1,0 +1,22 @@
+{
+  "name": "mirro",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,green \"npm:dev -w @mirro/server\" \"npm:dev -w @mirro/web\"",
+    "build": "npm run build -w @mirro/web",
+    "start": "npm run start -w @mirro/server",
+    "worker": "npm run worker -w @mirro/server",
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/shared && tsc -p apps/server && tsc -p apps/web",
+    "stress": "node scripts/stress.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

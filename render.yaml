@@ -1,0 +1,82 @@
+# Render Blueprint: New → Blueprint → pick this repo.
+# Free tier: one web service (API + realtime sync + inline AI worker), Postgres, Key Value (Redis).
+services:
+  - type: web
+    name: mirro
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: EVAL_HOOKS
+        value: "1"
+      - key: SEED_DEMO
+        value: "1"
+      - key: WORKER_MODE
+        value: inline
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INTERNAL_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mirro-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: mirro-redis
+          property: connectionString
+      # Free LLM: Google AI Studio key (Gemini). Leave empty to use built-in heuristics.
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: gemini-2.5-flash
+
+  # Bonus: a SECOND instance on the same Postgres + Redis. Open the same board on
+  # both URLs and edits flow between them through Redis pub/sub.
+  - type: web
+    name: mirro-2
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: EVAL_HOOKS
+        value: "1"
+      - key: SEED_DEMO
+        value: "1"
+      - key: WORKER_MODE
+        value: inline
+      - key: JWT_SECRET
+        fromService: { type: web, name: mirro, envVarKey: JWT_SECRET }
+      - key: INTERNAL_SECRET
+        fromService: { type: web, name: mirro, envVarKey: INTERNAL_SECRET }
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mirro-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: mirro-redis
+          property: connectionString
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: gemini-2.5-flash
+
+  - type: keyvalue
+    name: mirro-redis
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: mirro-db
+    plan: free
